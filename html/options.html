@@ -4,98 +4,191 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Settings — Secure Profile Lock</title>
-  <link rel="icon" href="../images/icon.png" type="image/png">
+  <link rel="icon" href="../images/icon-48.png" type="image/png">
   <link rel="stylesheet" href="../styles/styles.css">
 </head>
-<body class="page" data-i18n-title="options_heading">
-  <main class="card card-wide">
-    <div class="options-header">
-      <img src="../images/icon.png" alt="" class="options-logo">
-      <div>
-        <h1 data-i18n="options_heading">Settings</h1>
-        <p class="subtitle-inline" data-i18n="appName">Secure Profile Lock</p>
-      </div>
+<body class="options" data-i18n-title="options_heading">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../images/icon-128.png" alt="" width="36" height="36">
+      <span data-i18n="appName">Secure Profile Lock</span>
     </div>
+    <nav id="nav">
+      <a href="#security" data-i18n="section_security">Security</a>
+      <a href="#autolock" data-i18n="section_autolock">Auto-lock</a>
+      <a href="#privacy" data-i18n="section_privacy">Privacy</a>
+      <a href="#appearance" data-i18n="section_appearance">Appearance</a>
+      <a href="#activity" data-i18n="section_activity">Activity</a>
+    </nav>
+    <p class="sidebar-note">
+      <span data-i18n="options_footer">All settings are stored locally on this device.</span>
+      <span id="version"></span>
+    </p>
+  </aside>
 
-    <section class="settings-section">
-      <h2 data-i18n="section_privacy">Privacy</h2>
-
-      <div class="setting-row">
-        <label class="switch">
-          <input type="checkbox" id="clearOnLock">
-          <span class="slider"></span>
-        </label>
-        <div class="setting-text">
-          <div class="setting-label" data-i18n="clear_on_lock_label">Clear browsing data when the profile locks</div>
-          <div class="setting-desc" data-i18n="clear_on_lock_desc">
-            When the profile locks (on browser start or manual lock), the selected data is erased.
-            A locked profile then contains no browsing traces — even if the extension is removed.
-            This affects your own data on this profile; use with care.
-          </div>
-        </div>
-      </div>
-
-      <div class="sub-options" id="clearDataOptions">
-        <label class="check-row"><input type="checkbox" id="dataHistory"><span data-i18n="data_history">Browsing history</span></label>
-        <label class="check-row"><input type="checkbox" id="dataDownloads"><span data-i18n="data_downloads">Download history</span></label>
-        <label class="check-row"><input type="checkbox" id="dataCache"><span data-i18n="data_cache">Cache</span></label>
-        <label class="check-row"><input type="checkbox" id="dataCookies"><span data-i18n="data_cookies">Cookies (signs you out of sites)</span></label>
-        <label class="check-row"><input type="checkbox" id="dataFormData"><span data-i18n="data_formdata">Saved form data</span></label>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h2 data-i18n="section_autolock">Auto-lock</h2>
-
-      <div class="setting-row">
-        <label class="switch">
-          <input type="checkbox" id="idleLock">
-          <span class="slider"></span>
-        </label>
-        <div class="setting-text">
-          <div class="setting-label" data-i18n="idle_lock_label">Lock automatically after inactivity</div>
-          <div class="setting-desc" data-i18n="idle_lock_desc">
-            Lock the profile after a period with no keyboard or mouse activity,
-            in addition to locking on browser start.
-          </div>
-        </div>
-      </div>
-
-      <div class="sub-options" id="idleOptions">
-        <label class="inline-row">
-          <span data-i18n="idle_after">Lock after</span>
-          <select id="idleMinutes">
-            <option value="1">1</option>
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="15">15</option>
-            <option value="30">30</option>
-            <option value="60">60</option>
-          </select>
-          <span data-i18n="minutes">minutes</span>
-        </label>
-      </div>
-    </section>
-
-    <section class="settings-section">
-      <h2 data-i18n="section_language">Language</h2>
-      <label class="inline-row">
-        <span data-i18n="lang_label">Interface language</span>
-        <select id="langSelect">
-          <option value="auto" data-i18n="lang_auto">Auto (browser language)</option>
-          <option value="en">English</option>
-          <option value="ru">Русский</option>
-        </select>
-      </label>
-    </section>
-
+  <main class="options-main">
+    <h1 data-i18n="options_heading">Settings</h1>
     <div id="message" class="message hidden" role="alert"></div>
-    <div id="toast" class="toast hidden" data-i18n="options_saved">Settings saved</div>
 
-    <footer class="card-footer" data-i18n="options_footer">All settings are stored locally on this device.</footer>
+    <section id="security">
+      <h2 data-i18n="section_security">Security</h2>
+      <div class="panel">
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title" data-i18n="row_password">Password</div>
+            <div class="row-desc" id="passwordStatus"></div>
+          </div>
+          <button type="button" class="btn btn-small" id="passwordBtn"></button>
+        </div>
+        <div class="row needs-password">
+          <div class="row-text">
+            <div class="row-title" data-i18n="recovery_code">Recovery code</div>
+            <div class="row-desc" id="recoveryStatus"></div>
+          </div>
+          <button type="button" class="btn btn-small btn-ghost" id="recoveryBtn"></button>
+        </div>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title" data-i18n="row_shortcut">Lock shortcut</div>
+            <div class="row-desc" id="shortcutStatus"></div>
+          </div>
+          <button type="button" class="btn btn-small btn-ghost" id="shortcutBtn" data-i18n="btn_change">Change</button>
+        </div>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title" data-i18n="row_incognito">Incognito windows</div>
+            <div class="row-desc" id="incognitoStatus"></div>
+          </div>
+          <button type="button" class="btn btn-small btn-ghost" id="incognitoBtn" data-i18n="btn_change">Change</button>
+        </div>
+        <div class="row needs-password">
+          <div class="row-text">
+            <div class="row-title" data-i18n="row_disable">Turn off protection</div>
+            <div class="row-desc" data-i18n="row_disable_desc">Removes the password, hint and recovery code. Your settings stay.</div>
+          </div>
+          <button type="button" class="btn btn-small btn-danger" id="disableBtn" data-i18n="btn_turn_off">Turn off</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="autolock">
+      <h2 data-i18n="section_autolock">Auto-lock</h2>
+      <div class="panel">
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title" data-i18n="idle_lock_label">Lock automatically after inactivity</span>
+            <span class="row-desc" data-i18n="idle_lock_desc">Lock after a period with no keyboard or mouse activity. Open pages and unsaved text stay in place.</span>
+          </span>
+          <input type="checkbox" class="switch" id="idleLock">
+        </label>
+        <div class="sub" id="idleOptions">
+          <label class="row">
+            <span class="row-text"><span class="row-title" data-i18n="idle_after">Lock after</span></span>
+            <select id="idleMinutes"></select>
+          </label>
+          <label class="row">
+            <span class="row-text">
+              <span class="row-title" data-i18n="idle_media_label">Wait while audio or video is playing</span>
+            </span>
+            <input type="checkbox" class="switch" id="idleSkipMedia">
+          </label>
+        </div>
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title" data-i18n="screen_lock_label">Lock together with the computer</span>
+            <span class="row-desc" data-i18n="screen_lock_desc">Lock the profile when the system screen is locked or the screensaver starts.</span>
+          </span>
+          <input type="checkbox" class="switch" id="screenLock">
+        </label>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2 data-i18n="section_privacy">Privacy</h2>
+      <div class="panel">
+        <label class="row">
+          <span class="row-text">
+            <span class="row-title" data-i18n="clear_on_lock_label">Clear browsing data when the profile locks</span>
+            <span class="row-desc" data-i18n="clear_on_lock_desc">The selected data is erased on every lock and cannot be restored, so a locked profile holds no traces even if the extension is removed.</span>
+          </span>
+          <input type="checkbox" class="switch" id="clearOnLock">
+        </label>
+        <div class="sub checks" id="clearDataOptions">
+          <label><input type="checkbox" id="dataHistory"><span data-i18n="data_history">Browsing history</span></label>
+          <label><input type="checkbox" id="dataDownloads"><span data-i18n="data_downloads">Download history</span></label>
+          <label><input type="checkbox" id="dataCache"><span data-i18n="data_cache">Cache</span></label>
+          <label><input type="checkbox" id="dataCookies"><span data-i18n="data_cookies">Cookies (signs you out of sites)</span></label>
+          <label><input type="checkbox" id="dataFormData"><span data-i18n="data_formdata">Saved form data</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section id="appearance">
+      <h2 data-i18n="section_appearance">Appearance</h2>
+      <div class="panel">
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="theme_label">Theme</span></span>
+          <select id="themeSelect">
+            <option value="auto" data-i18n="theme_auto">Same as system</option>
+            <option value="light" data-i18n="theme_light">Light</option>
+            <option value="dark" data-i18n="theme_dark">Dark</option>
+          </select>
+        </label>
+        <label class="row">
+          <span class="row-text"><span class="row-title" data-i18n="lang_label">Interface language</span></span>
+          <select id="langSelect">
+            <option value="auto" data-i18n="lang_auto">Auto (browser language)</option>
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section id="activity">
+      <div class="section-head">
+        <h2 data-i18n="section_activity">Activity</h2>
+        <button type="button" class="link-btn hidden" id="clearLogBtn" data-i18n="btn_clear">Clear</button>
+      </div>
+      <div class="panel">
+        <ul class="log" id="log"></ul>
+      </div>
+    </section>
   </main>
 
+  <dialog id="confirmDialog" class="card" aria-labelledby="confirmTitle">
+    <form id="confirmForm" novalidate>
+      <h2 id="confirmTitle"></h2>
+      <p class="subtitle" id="confirmText"></p>
+      <div class="field">
+        <label for="confirmPassword" data-i18n="label_current_password">Current password</label>
+        <div class="input-wrap" data-eye>
+          <input type="password" id="confirmPassword" autocomplete="new-password">
+        </div>
+      </div>
+      <div id="confirmMessage" class="message hidden" role="alert"></div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" id="confirmCancel" data-i18n="btn_cancel">Cancel</button>
+        <button type="submit" class="btn" id="confirmSubmit"></button>
+      </div>
+    </form>
+
+    <div id="recoveryBlock" class="recovery hidden">
+      <div class="recovery-title" data-i18n="recovery_title">Save your recovery code</div>
+      <p data-i18n="recovery_text">If you forget the password, this code is the only way to unlock the profile. It is shown only once.</p>
+      <output class="recovery-code"></output>
+      <div class="btn-row">
+        <button type="button" class="btn btn-ghost" data-copy data-i18n="btn_copy">Copy</button>
+        <button type="button" class="btn btn-ghost" data-download data-i18n="btn_download">Save as file</button>
+      </div>
+      <button type="button" class="btn" id="recoveryDone" data-i18n="btn_done">Done</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+
   <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/ui.js"></script>
   <script src="../scripts/options.js"></script>
 </body>
 </html>

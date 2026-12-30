@@ -1,72 +1,79 @@
 // Secure Profile Lock — toolbar popup logic.
 
-document.addEventListener('DOMContentLoaded', async () => {
+(async () => {
   await i18nReady;
 
-  const statusPill = document.getElementById('status');
-  const lockBtn = document.getElementById('lockBtn');
-  const setupBtn = document.getElementById('setupBtn');
-  const changeBtn = document.getElementById('changeBtn');
-  const settingsBtn = document.getElementById('settingsBtn');
-  const whatsnewBanner = document.getElementById('whatsnewBanner');
-  const versionSpan = document.getElementById('version');
+  const hero = $('hero');
+  const mainBtn = $('mainBtn');
+  const openPage = (page) => {
+    chrome.tabs.create({ url: chrome.runtime.getURL(`html/${page}.html`) });
+    window.close();
+  };
 
-  const setupUrl = chrome.runtime.getURL('html/password-setup.html');
-  const whatsnewUrl = chrome.runtime.getURL('html/whatsnew.html');
-
-  let state = { locked: false, hasPassword: false, whatsnewPending: false, version: '' };
-  try {
-    state = await chrome.runtime.sendMessage({ action: 'getState' });
-  } catch (e) {
-    statusPill.textContent = t('status_unavailable');
-    statusPill.className = 'status-pill status-none';
-    return;
+  function render(name, titleKey, textKey, buttonKey, onClick) {
+    hero.dataset.state = name;
+    $('statusTitle').textContent = t(titleKey);
+    $('statusText').textContent = textKey ? t(textKey) : '';
+    if (!buttonKey) return;
+    mainBtn.textContent = t(buttonKey);
+    mainBtn.classList.remove('hidden');
+    mainBtn.addEventListener('click', onClick);
   }
 
-  versionSpan.textContent = 'v' + (state.version || '');
+  const state = await send('getState');
+  if (!state || !state.version) {
+    render('none', 'status_unavailable', 'err_unreachable');
+    return;
+  }
+  $('version').textContent = `v${state.version}`;
+
+  if (!state.hasPassword) {
+    render('none', 'status_no_password', 'status_no_password_text', 'btn_setup_password', () =>
+      openPage('password-setup')
+    );
+  } else if (state.locked) {
+    render('locked', 'status_locked', 'status_locked_text', 'btn_unlock', async () => {
+      await send('openUnlock');
+      window.close();
+    });
+  } else {
+    render('ok', 'status_protected', 'status_protected_text', 'btn_lock_now', async () => {
+      mainBtn.disabled = true;
+      mainBtn.textContent = t('btn_locking');
+      await send('lockNow');
+      window.close();
+    });
+    $('menu').classList.remove('hidden');
+
+    const commands = await chrome.commands.getAll();
+    const lock = commands.find((c) => c.name === 'lock-now');
+    if (lock && lock.shortcut) {
+      $('shortcut').textContent = lock.shortcut;
+      $('shortcut').classList.remove('hidden');
+    }
+  }
 
   if (state.whatsnewPending) {
-    whatsnewBanner.classList.remove('hidden');
-    whatsnewBanner.addEventListener('click', () => {
-      chrome.tabs.create({ url: whatsnewUrl });
-      window.close();
+    $('whatsnewBanner').classList.remove('hidden');
+    $('whatsnewBanner').addEventListener('click', () => openPage('whatsnew'));
+  }
+
+  if (state.alert) {
+    const when = new Date(state.alert.last).toLocaleString(uiLocale(), {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+    $('alertText').textContent = `${t('alert_failed', state.alert.count)} ${t('alert_last', when)}`;
+    $('alertBox').classList.remove('hidden');
+    $('alertDismiss').addEventListener('click', async () => {
+      await send('dismissAlert');
+      $('alertBox').classList.add('hidden');
     });
   }
 
-  if (!state.hasPassword) {
-    statusPill.textContent = t('status_no_password');
-    statusPill.className = 'status-pill status-none';
-    setupBtn.classList.remove('hidden');
-  } else if (state.locked) {
-    statusPill.textContent = t('status_locked');
-    statusPill.className = 'status-pill status-locked';
-  } else {
-    statusPill.textContent = t('status_protected');
-    statusPill.className = 'status-pill status-unlocked';
-    lockBtn.classList.remove('hidden');
-    changeBtn.classList.remove('hidden');
-    settingsBtn.classList.remove('hidden');
-  }
-
-  lockBtn.addEventListener('click', async () => {
-    lockBtn.disabled = true;
-    lockBtn.textContent = t('btn_locking');
-    try {
-      await chrome.runtime.sendMessage({ action: 'lockNow' });
-    } finally {
-      window.close();
-    }
-  });
-
-  const openSetup = () => {
-    chrome.tabs.create({ url: setupUrl });
-    window.close();
-  };
-  setupBtn.addEventListener('click', openSetup);
-  changeBtn.addEventListener('click', openSetup);
-
-  settingsBtn.addEventListener('click', () => {
+  $('changeBtn').addEventListener('click', () => openPage('password-setup'));
+  $('settingsBtn').addEventListener('click', () => {
     chrome.runtime.openOptionsPage();
     window.close();
   });
-});
+})();

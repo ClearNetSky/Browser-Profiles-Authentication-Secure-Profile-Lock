@@ -4,56 +4,65 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profile Locked — Secure Profile Lock</title>
-  <link rel="icon" href="../images/icon.png" type="image/png">
+  <link rel="icon" href="../images/icon-48.png" type="image/png">
   <link rel="stylesheet" href="../styles/styles.css">
 </head>
-<body class="page" data-i18n-title="unlock_title">
-  <main class="card" id="card">
+<body class="lock-page" data-i18n-title="unlock_title">
+  <header class="clock" aria-hidden="true">
+    <div class="clock-time" id="clockTime"></div>
+    <div class="clock-date" id="clockDate"></div>
+  </header>
+
+  <main class="lock-panel" id="card">
     <div class="lock-badge" aria-hidden="true">
-      <svg viewBox="0 0 24 24" id="lockIcon">
+      <svg viewBox="0 0 24 24">
         <rect x="4" y="10.5" width="16" height="10" rx="2.5"></rect>
-        <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path>
-        <circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"></circle>
+        <path class="shackle" d="M8 10.5V7a4 4 0 0 1 8 0v3.5"></path>
+        <path d="M12 14.5v2"></path>
       </svg>
     </div>
 
-    <h1 data-i18n="unlock_title">Profile Locked</h1>
-    <p class="subtitle" data-i18n="unlock_subtitle">Enter your password to unlock this browser profile.</p>
+    <h1 id="title" data-i18n="unlock_title">Profile Locked</h1>
+    <p class="subtitle" id="subtitle" data-i18n="unlock_subtitle">Enter your password to unlock this browser profile.</p>
 
     <form id="unlockForm" novalidate>
-      <div class="field">
-        <label for="password" data-i18n="label_password">Password</label>
-        <div class="input-wrap">
-          <input type="password" id="password" autocomplete="current-password" autofocus>
-          <button type="button" class="eye" id="toggleEye" data-i18n-aria="aria_show_password" aria-label="Show password" tabindex="-1">
-            <svg viewBox="0 0 24 24" id="eyeIcon">
-              <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"></path>
-              <circle cx="12" cy="12" r="2.8"></circle>
-            </svg>
-          </button>
-        </div>
-        <div id="capsWarning" class="caps-warning hidden" data-i18n="caps_lock">Caps Lock is on</div>
+      <div class="input-wrap" data-eye>
+        <!-- "new-password" stops the browser from filling the password in by itself -->
+        <input type="password" id="password" autocomplete="new-password" autofocus
+               data-i18n-aria="label_password" aria-label="Password"
+               data-i18n-placeholder="label_password" placeholder="Password">
       </div>
-
+      <div id="capsWarning" class="caps-warning hidden" data-i18n="caps_lock">Caps Lock is on</div>
       <button type="submit" class="btn" id="submitBtn" data-i18n="btn_unlock">Unlock</button>
     </form>
 
-    <div id="message" class="message hidden" role="alert"></div>
+    <form id="recoveryForm" class="hidden" novalidate>
+      <input type="text" id="recoveryCode" class="code-input" autocomplete="off" spellcheck="false"
+             maxlength="40" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"
+             data-i18n-aria="recovery_code" aria-label="Recovery code">
+      <button type="submit" class="btn" id="recoveryBtn" data-i18n="btn_unlock">Unlock</button>
+    </form>
 
-    <button type="button" id="hintToggle" class="link-btn hidden" data-i18n="show_hint">Show hint</button>
+    <div id="message" class="message hidden" role="alert"></div>
     <p id="hint" class="hint hidden"></p>
 
-    <footer class="card-footer">
-      <span data-i18n="footer_unlock">Your data never leaves this device</span>
-      <select id="langSelect" class="lang-select" aria-label="Language">
-        <option value="auto" data-i18n="lang_auto">Auto (browser language)</option>
-        <option value="en">English</option>
-        <option value="ru">Русский</option>
-      </select>
-    </footer>
+    <div class="link-row" id="links">
+      <button type="button" id="hintToggle" class="link-btn hidden" data-i18n="show_hint">Show hint</button>
+      <button type="button" id="forgotBtn" class="link-btn" data-i18n="forgot_password">Forgot password?</button>
+    </div>
   </main>
 
+  <footer class="lock-footer">
+    <span data-i18n="footer_unlock">Your data never leaves this device</span>
+    <select id="langSelect" class="select-small" data-i18n-aria="lang_label" aria-label="Interface language">
+      <option value="auto" data-i18n="lang_auto">Auto (browser language)</option>
+      <option value="en">English</option>
+      <option value="ru">Русский</option>
+    </select>
+  </footer>
+
   <script src="../scripts/i18n.js"></script>
+  <script src="../scripts/ui.js"></script>
   <script src="../scripts/unlock.js"></script>
 </body>
 </html>

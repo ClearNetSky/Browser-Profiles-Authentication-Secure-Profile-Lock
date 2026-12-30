@@ -1,14 +1,16 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
+  "minimum_chrome_version": "114",
   "permissions": [
     "storage",
     "tabs",
     "webNavigation",
-    "scripting"
+    "scripting",
+    "alarms"
   ],
   "optional_permissions": [
     "browsingData",
@@ -20,11 +22,19 @@
   },
   "action": {
     "default_popup": "html/popup.html",
-    "default_title": "Secure Profile Lock",
+    "default_title": "__MSG_appName__",
     "default_icon": {
-      "16": "images/icon.png",
-      "32": "images/icon.png",
-      "48": "images/icon.png"
+      "16": "images/icon-16.png",
+      "32": "images/icon-32.png",
+      "48": "images/icon-48.png"
+    }
+  },
+  "commands": {
+    "lock-now": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "__MSG_command_lock__"
     }
   },
   "options_ui": {
@@ -39,17 +49,11 @@
       "all_frames": false
     }
   ],
-  "web_accessible_resources": [
-    {
-      "resources": ["html/unlock.html", "styles/styles.css", "images/icon.png"],
-      "matches": ["<all_urls>"]
-    }
-  ],
   "icons": {
-    "16": "images/icon.png",
-    "32": "images/icon.png",
-    "48": "images/icon.png",
-    "128": "images/icon.png"
+    "16": "images/icon-16.png",
+    "32": "images/icon-32.png",
+    "48": "images/icon-48.png",
+    "128": "images/icon-128.png"
   },
   "author": "Aristarh Ucolov",
   "homepage_url": "https://github.com/AristarhUcolov/Browser-Profiles-Authentication-Secure-Profile-Lock"
